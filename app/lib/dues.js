@@ -64,12 +64,18 @@ export function payState(team) {
   return { lines, net, paid, sent, owes: net < 0 && !paid ? -net : 0 };
 }
 
+/** One of config.js's Venmo notes, at random. */
+export function randomNote() {
+  const notes = leagueConfig.venmoNotes ?? [];
+  return notes.length ? notes[Math.floor(Math.random() * notes.length)] : 'For Trip';
+}
+
 /**
- * Venmo's pay screen on the commissioner's account with the amount and note
- * filled in. Opens the app on a phone that has it; if Venmo ignores the
- * amount it still lands on his profile.
+ * Venmo's pay screen on the commissioner's account with the amount and a
+ * note filled in. Opens the app on a phone that has it; if Venmo ignores
+ * the amount it still lands on his profile.
  */
-export function venmoPayLink(amount, note = leagueConfig.venmoNote ?? 'For Trip') {
+export function venmoPayLink(amount, note = randomNote()) {
   return `https://venmo.com/${leagueConfig.venmoUsername}?txn=pay&amount=${amount}${note ? `&note=${encodeURIComponent(note)}` : ''}`;
 }
 

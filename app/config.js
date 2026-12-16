@@ -15,7 +15,20 @@ export const leagueConfig = {
   // Payment information
   venmoUsername: 'TylerMurray',
   venmoUrl: 'https://venmo.com/TylerMurray',
-  venmoNote: 'For Trip', // filled in on a pay link's Venmo screen
+  // A pay link fills in one of these on Venmo's screen, picked at random
+  // each time the link is opened (Tyler, 2026-12-16)
+  venmoNotes: [
+    'For Las Vegas golf trip',
+    'Las Vegas golf trip',
+    'Vegas golf trip ⛳',
+    'My share of the Vegas golf trip',
+    'Vegas golf weekend',
+    'Las Vegas golf trip deposit',
+    'Golf trip to Vegas',
+    'Vegas golf trip: tee times',
+    'Las Vegas golf trip, hotel and greens fees',
+    'Vegas golf getaway ⛳',
+  ],
   
   // Season year (for display)
   season: '2026',

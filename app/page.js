@@ -407,7 +407,7 @@ function Standings({ league }) {
           <a href={leagueConfig.venmoUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-sky-600 dark:text-sky-400 hover:underline">
             @{leagueConfig.venmoUsername}
           </a>
-          . Use &quot;For Trip&quot; or something equally vague.
+          . Use &quot;Vegas golf trip&quot; or something equally vague.
         </span>
         <button
           type="button"
