@@ -25,7 +25,7 @@ async function load(props) {
 export async function generateMetadata(props) {
   const p = await load(props);
   if (!p) return { title: 'Dues Tracker', robots: { index: false, follow: false } };
-  const title = p.owes ? `${p.owner}: ${usd(p.owes)} in league dues` : `${p.owner} is settled up`;
+  const title = p.owes ? `Tap to pay: ${p.owner}, ${usd(p.owes)} in league dues` : `${p.owner} is settled up`;
   const description = p.owes ? `${p.quip} Tap to pay on Venmo.` : `${p.league}, ${p.season} season.`;
   // A previewer needs the card's full address
   const h = await headers();

@@ -1,7 +1,8 @@
 // GET /pay/<owner>/card?j=<n> — the picture a pay link shows in Messages
 // and at the top of its page (app/pay/[owner]/page.js): who owes what, the
-// team, and the joke. Drawn fresh each time, so it follows the tracker; a
-// phone that already previewed the link keeps the picture it fetched then.
+// team, the joke, and "Tap to pay on Venmo" so it reads as a button. Drawn
+// fresh each time, so it follows the tracker; a phone that already
+// previewed the link keeps the picture it fetched then.
 
 import { ImageResponse } from 'next/og';
 import { leagueConfig } from '../../../config';
@@ -26,7 +27,7 @@ export async function GET(request, { params }) {
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '56px 64px', background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)', color: '#f8fafc', fontFamily: 'sans-serif' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 28, color: '#94a3b8' }}>
           <div style={{ display: 'flex' }}>{`${p.league} · ${p.season} dues`}</div>
-          <div style={{ display: 'flex', alignItems: 'center', background: '#008CFF', color: '#fff', fontWeight: 700, fontSize: 26, padding: '8px 20px', borderRadius: 999 }}>{`venmo @${leagueConfig.venmoUsername}`}</div>
+          <div style={{ display: 'flex', alignItems: 'center', background: '#008CFF', color: '#fff', fontWeight: 700, fontSize: 30, padding: '12px 28px', borderRadius: 999 }}>{p.owes > 0 ? 'Tap to pay on Venmo' : `venmo @${leagueConfig.venmoUsername}`}</div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', alignItems: 'baseline', fontSize: 92, fontWeight: 800, letterSpacing: -2, lineHeight: 1 }}>
