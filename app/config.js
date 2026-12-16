@@ -15,20 +15,10 @@ export const leagueConfig = {
   // Payment information
   venmoUsername: 'TylerMurray',
   venmoUrl: 'https://venmo.com/TylerMurray',
-  // A pay link fills in one of these on Venmo's screen, picked at random
-  // each time the link is opened (Tyler, 2026-12-16)
-  venmoNotes: [
-    'For Las Vegas golf trip',
-    'Las Vegas golf trip',
-    'Vegas golf trip ⛳',
-    'My share of the Vegas golf trip',
-    'Vegas golf weekend',
-    'Las Vegas golf trip deposit',
-    'Golf trip to Vegas',
-    'Vegas golf trip: tee times',
-    'Las Vegas golf trip, hotel and greens fees',
-    'Vegas golf getaway ⛳',
-  ],
+  // A pay link fills in a random few of these as the note on Venmo's screen,
+  // a new mix each time the link is opened. Emojis only (Tyler, 2026-12-16):
+  // Venmo's app showed a note's spaces as plus signs.
+  venmoEmojis: ['⛳', '🏌️', '🍺', '🍻'],
   
   // Season year (for display)
   season: '2026',

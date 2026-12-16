@@ -64,18 +64,20 @@ export function payState(team) {
   return { lines, net, paid, sent, owes: net < 0 && !paid ? -net : 0 };
 }
 
-/** One of config.js's Venmo notes, at random. */
+/** Two to four of config.js's Venmo emojis, at random, no spaces. */
 export function randomNote() {
-  const notes = leagueConfig.venmoNotes ?? [];
-  return notes.length ? notes[Math.floor(Math.random() * notes.length)] : 'For Trip';
+  const pool = leagueConfig.venmoEmojis ?? [];
+  if (!pool.length) return '⛳';
+  const n = 2 + Math.floor(Math.random() * 3);
+  return Array.from({ length: n }, () => pool[Math.floor(Math.random() * pool.length)]).join('');
 }
 
 /**
  * Venmo's pay screen on the commissioner's account with the amount and a
  * note filled in. Opens the app on a phone that has it; if Venmo ignores
- * the amount it still lands on his profile. The note's spaces go as
- * non-breaking spaces: Venmo hands an ordinary space to its app as "+" and
- * the app shows the plus signs (seen on Tyler's phone, 2026-12-16).
+ * the amount it still lands on his profile. Should a note ever have spaces,
+ * they go as non-breaking spaces: Venmo hands an ordinary space to its app
+ * as "+" and the app shows the plus signs (seen on Tyler's phone, 2026-12-16).
  */
 export function venmoPayLink(amount, note = randomNote()) {
   const text = String(note ?? '').replace(/ /g, '\u00a0');
