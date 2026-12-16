@@ -474,6 +474,11 @@ function Payouts({ league }) {
   const WEEKS = league.weeks;
   const count = league.teams.length;
   const pot = leagueConfig.buyIn * count;
+  // Who holds an award (its flag in config.js), or that it is still open
+  const wonBy = (flag, note) => {
+    const owners = league.teams.filter((t) => t[flag]).map((t) => t.owner);
+    return owners.length ? `${owners.join(' & ')}${note ? ` · ${note}` : ''}` : 'not decided yet';
+  };
   const groups = [
     {
       title: 'Playoffs',
@@ -485,10 +490,10 @@ function Payouts({ league }) {
     {
       title: 'Season awards',
       items: [
-        ['Regular-season champ', leagueConfig.regularSeasonChamp],
-        ['Offensive rookie of the year', leagueConfig.oroy],
-        ['Top-scoring non-QB', leagueConfig.highScoringNonQB],
-        ['Top-scoring QB', leagueConfig.highScoringQB],
+        ['Regular-season champ', leagueConfig.regularSeasonChamp, wonBy('isSeasonChamp', awardWinners.seasonChamp)],
+        ['Offensive rookie of the year', leagueConfig.oroy, wonBy('isROY', awardWinners.oroy)],
+        ['Top-scoring non-QB', leagueConfig.highScoringNonQB, wonBy('isHighScoringNonQB', awardWinners.highScoringNonQB)],
+        ['Top-scoring QB', leagueConfig.highScoringQB, wonBy('isHighScoringQB', awardWinners.highScoringQB)],
       ],
     },
     {

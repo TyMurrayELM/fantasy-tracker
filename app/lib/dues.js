@@ -24,7 +24,7 @@ export function ledgerFor(team) {
   const lines = [{ label: 'Buy-in', amount: -leagueConfig.buyIn }];
   if (team.isFirstPlace) lines.push({ label: '1st place', amount: leagueConfig.firstPlace });
   if (team.isSecondPlace) lines.push({ label: '2nd place', amount: leagueConfig.secondPlace });
-  if (team.isSeasonChamp) lines.push({ label: 'Regular-season champ', amount: leagueConfig.regularSeasonChamp });
+  if (team.isSeasonChamp) lines.push({ label: 'Regular-season champ', amount: leagueConfig.regularSeasonChamp, note: awardWinners.seasonChamp });
   if (team.isROY) lines.push({ label: 'OROY', amount: leagueConfig.oroy, note: awardWinners.oroy });
   if (team.isHighScoringNonQB) lines.push({ label: 'Top non-QB', amount: leagueConfig.highScoringNonQB, note: awardWinners.highScoringNonQB });
   if (team.isHighScoringQB) lines.push({ label: 'Top QB', amount: leagueConfig.highScoringQB, note: awardWinners.highScoringQB });

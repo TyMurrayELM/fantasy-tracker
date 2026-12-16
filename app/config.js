@@ -56,7 +56,7 @@ export const teamsData = [
     owner: 'Ryan',
     pf: '0',
     pa: '0',
-    isSeasonChamp: false,
+    isSeasonChamp: true,
     isFirstPlace: false,
     isSecondPlace: false,
     isROY: false,
@@ -74,7 +74,7 @@ export const teamsData = [
     isSecondPlace: false,
     isROY: false,
     isHighScoringNonQB: false,
-    isHighScoringQB: false,
+    isHighScoringQB: true,
     highWeeks: []
   },
   {
@@ -164,7 +164,7 @@ export const teamsData = [
     isFirstPlace: false,
     isSecondPlace: false,
     isROY: false,
-    isHighScoringNonQB: false,
+    isHighScoringNonQB: true,
     isHighScoringQB: false,
     highWeeks: []
   },
@@ -183,11 +183,15 @@ export const teamsData = [
   }
 ];
 
-// Award winners - update these each season
+// Award winners - update these each season (and the matching is… flags in teamsData above)
+// 2026, set 2026-12-16 after week 14: Ryan won the regular season at 10-4,
+// and the two scoring awards are the tracker's own totals over the 14
+// regular-season weeks. OROY is the NFL's award, not out until February.
 export const awardWinners = {
+  seasonChamp: '10-4',
   oroy: '',
-  highScoringNonQB: '',
-  highScoringQB: ''
+  highScoringNonQB: 'Jahmyr Gibbs (353 pts)',
+  highScoringQB: 'Joe Burrow (356 pts)'
 };
 
 // Owners who have paid - update as payments come in
