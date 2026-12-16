@@ -15,6 +15,7 @@ export const leagueConfig = {
   // Payment information
   venmoUsername: 'TylerMurray',
   venmoUrl: 'https://venmo.com/TylerMurray',
+  venmoNote: 'For Trip', // filled in on a pay link's Venmo screen
   
   // Season year (for display)
   season: '2026',
@@ -194,3 +195,59 @@ export const paidOwners = [];
 
 // Owners who have sent money (for positive balances) - update as payments are sent
 export const sentOwners = [];
+
+// Jokes for the pay links (app/lib/dues.js): each owner's link shows one on
+// its card, and "Another joke" in the tracker steps through them. {amount}
+// becomes what the owner owes when the link is opened. Written in December
+// 2026 from the final regular-season numbers on Sleeper: rewrite or empty
+// this each season (an owner with none gets a stock line).
+export const payQuips = {
+  Ryan: [
+    'Best record, most points, four weekly highs, and the season still ends with a bill. First place costs {amount}.',
+    'You took the weekly high four times and the league still wants {amount} back. Bijan Al-Gaib giveth; the commissioner taketh.',
+    '10-4 and 2,424 points. The only thing your roster has not put up this year is {amount}.',
+  ],
+  Rich: [
+    'Six quarterbacks on the roster, two of them on IR, and Tyler Shough scored 186 on your bench. The one thing you have not stashed is {amount}.',
+    'You own six quarterbacks and zero team names. Put {amount} toward one of those problems.',
+    'Tyler Shough scored 186 points for your bench this year. Your bench is in the black. You are not: {amount}.',
+  ],
+  'Tyler Z': [
+    'Third-most points in the league and a 7-7 record to show for it. Trailer Park Relations: a lot going on, not much coming of it. {amount}.',
+    'Six quarterbacks rostered and one weekly high. That works out to a lot of quarterbacks per dollar won. {amount}.',
+    'Goff and St. Brown combined for 539 points and you still finished .500. Detroit did its part. Your turn: {amount}.',
+  ],
+  Art: [
+    'Four of your top five scorers are running backs and your quarterback is 38-year-old Kirk Cousins. A 2012 offense at 2026 prices: {amount}.',
+    'Jahmyr Gibbs scored 353 points for you and the team went 7-7. He carried you all year. Carry {amount} over to Venmo.',
+    'Your team name is a boxing glove and a steak. Your record is 7-7. Your balance is {amount}. Only one of those is funny.',
+  ],
+  Renaldo: [
+    '236.86 in Week 8, the biggest week anyone had all year, and you finished 7-7. BigTeamBigRings, medium results. {amount}.',
+    'Burrow and McCaffrey combined for 641 points and the league still scored more on you than on anyone else. Rough year. Rougher: {amount}.',
+    'Weekly highs in Weeks 7 and 8, back to back, and none since. The rings are on backorder; the dues are not. {amount}.',
+  ],
+  Brett: [
+    'You won the weekly high in Weeks 13 and 14 and missed the playoffs anyway. Team name checks out. Sell the Team, then send {amount}.',
+    'Josh Allen and Brock Purdy gave you 668 points and you are watching the playoffs from the couch. The couch costs {amount}.',
+    'Three weekly highs and seventh place. You peaked in exactly the three weeks it paid. Net damage: {amount}.',
+  ],
+  Jon: [
+    'Fewest points scored against you in the whole league and Kyler\u2019s Revenge Tour still finished 7-7, outside the playoffs. Last stop on the tour is Venmo: {amount}.',
+    'You posted an 88.0 this year, the lowest score any team had in any week. The dues are a bit more than that: {amount}.',
+    'Jaxon Smith-Njigba scored 337 points for you. Your top quarterback gave you 142. One man band, full price ticket: {amount}.',
+  ],
+  Collin: [
+    'Team name: Jokic. Record: 6-8. Jokic would have at least passed the {amount} to the open man by now.',
+    'A.J. Brown, McLaurin, Goedert and Penix all on your IR at once. The roster is on injured reserve; your Venmo is not. {amount}.',
+    'Named after a three-time MVP, finished ninth of ten. The triple-double this year is 6 wins, 8 losses and {amount}.',
+  ],
+  Pat: [
+    'Mahomes and Stroud put up 575 points for you and you went 3-11. That is genuinely hard to do. Paying {amount} is easy.',
+    'Last in points, last in the standings, and 42-year-old Aaron Rodgers scored 113 on your bench. Even he showed up. {amount}.',
+    '3-11 with Patrick Mahomes. Somewhere in there is a lesson, and it costs {amount}.',
+  ],
+  'Tyler M': [
+    'Paying yourself {amount} is the only matchup you are guaranteed to win this week.',
+  ],
+};

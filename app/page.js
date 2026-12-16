@@ -7,15 +7,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { leagueConfig, teamsData, awardWinners, paidOwners, sentOwners } from './config';
+import { usd, signed, ledgerFor, payPath, quipFor, quipCount } from './lib/dues';
 
-const usd = (n, cents = false) =>
-  new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: cents ? 2 : 0,
-    maximumFractionDigits: cents ? 2 : 0,
-  }).format(n);
-const signed = (n) => (n > 0 ? `+${usd(n)}` : usd(n));
 const num = (s) => Number(s) || 0;
 
 const FALLBACK = {
@@ -80,28 +73,6 @@ function useLeague() {
   }, [live, error]);
 }
 
-// Everything one team earns or owes, itemised so the row and the expanded
-// breakdown never disagree.
-function ledgerFor(team) {
-  const lines = [{ label: 'Buy-in', amount: -leagueConfig.buyIn }];
-  if (team.isFirstPlace) lines.push({ label: '1st place', amount: leagueConfig.firstPlace });
-  if (team.isSecondPlace) lines.push({ label: '2nd place', amount: leagueConfig.secondPlace });
-  if (team.isSeasonChamp) lines.push({ label: 'Regular-season champ', amount: leagueConfig.regularSeasonChamp });
-  if (team.isROY) lines.push({ label: 'OROY', amount: leagueConfig.oroy, note: awardWinners.oroy });
-  if (team.isHighScoringNonQB) lines.push({ label: 'Top non-QB', amount: leagueConfig.highScoringNonQB, note: awardWinners.highScoringNonQB });
-  if (team.isHighScoringQB) lines.push({ label: 'Top QB', amount: leagueConfig.highScoringQB, note: awardWinners.highScoringQB });
-  const highs = team.highWeeks.length;
-  if (highs > 0) {
-    lines.push({
-      label: `Weekly high × ${highs}`,
-      amount: highs * leagueConfig.weeklyHigh,
-      note: `W${team.highWeeks.join(', W')}`,
-    });
-  }
-  const net = lines.reduce((s, l) => s + l.amount, 0);
-  return { lines, net };
-}
-
 // Rank colour: a thin bar that runs green → red down the standings
 const rankBar = (i, n) => {
   const t = n <= 1 ? 0 : i / (n - 1); // 0 = top, 1 = bottom
@@ -141,6 +112,44 @@ const Pill = ({ ok, children }) => (
     {children}
   </span>
 );
+
+// For a team that still owes: its pay link (app/lib/dues.js). The link's
+// preview in Messages is a card with the amount and the joke shown here;
+// "Another joke" changes both. Share opens the phone's share sheet where
+// there is one, otherwise the link is copied.
+function PayLink({ owner, amount }) {
+  const [j, setJ] = useState(0);
+  const [note, setNote] = useState(null); // 'Link copied' | 'Joke copied' | 'Copy failed'
+  const quip = quipFor(owner, j, amount);
+  const path = payPath(owner, j);
+  const flash = (text) => { setNote(text); setTimeout(() => setNote(null), 2500); };
+  const share = async () => {
+    const url = `${window.location.origin}${path}`;
+    if (navigator.share) {
+      try { await navigator.share({ url }); return; } catch (e) {
+        if (e?.name === 'AbortError') return; // closed the sheet
+      }
+    }
+    flash((await copyText(url)) ? 'Link copied' : 'Copy failed');
+  };
+  const btn = 'px-3 py-1.5 rounded-full text-xs font-semibold transition';
+  return (
+    <div className="sm:col-span-2 rounded-xl bg-white dark:bg-slate-900 ring-1 ring-slate-200/70 dark:ring-slate-800 px-3 py-2.5">
+      <div className="text-[11px] uppercase tracking-wide text-slate-400 mb-1">Pay link · {usd(amount)} on Venmo</div>
+      <p className="text-sm text-slate-700 dark:text-slate-200">{quip}</p>
+      <div className="flex flex-wrap items-center gap-2 mt-2">
+        <button type="button" onClick={share} className={`${btn} text-white`} style={{ backgroundColor: '#008CFF' }}>Share link</button>
+        <button type="button" onClick={async () => flash((await copyText(quip)) ? 'Joke copied' : 'Copy failed')} className={`${btn} bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200`}>Copy joke</button>
+        {quipCount(owner) > 1 && (
+          <button type="button" onClick={() => setJ((j + 1) % quipCount(owner))} className={`${btn} bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200`}>Another joke</button>
+        )}
+        <a href={path} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline">Open it</a>
+        {note && <span className="text-xs text-slate-500 dark:text-slate-400" role="status">{note}</span>}
+      </div>
+    </div>
+  );
+}
+
 
 function TeamRow({ team, rank, count, open, onToggle, weeks, completedWeeks }) {
   const { lines, net } = ledgerFor(team);
@@ -283,6 +292,7 @@ function TeamRow({ team, rank, count, open, onToggle, weeks, completedWeeks }) {
               </div>
             )}
           </div>
+          {net < 0 && !isPaid && <PayLink owner={team.owner} amount={-net} />}
         </div>
       )}
     </div>
