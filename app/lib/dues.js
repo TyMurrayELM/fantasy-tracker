@@ -73,10 +73,13 @@ export function randomNote() {
 /**
  * Venmo's pay screen on the commissioner's account with the amount and a
  * note filled in. Opens the app on a phone that has it; if Venmo ignores
- * the amount it still lands on his profile.
+ * the amount it still lands on his profile. The note's spaces go as
+ * non-breaking spaces: Venmo hands an ordinary space to its app as "+" and
+ * the app shows the plus signs (seen on Tyler's phone, 2026-12-16).
  */
 export function venmoPayLink(amount, note = randomNote()) {
-  return `https://venmo.com/${leagueConfig.venmoUsername}?txn=pay&amount=${amount}${note ? `&note=${encodeURIComponent(note)}` : ''}`;
+  const text = String(note ?? '').replace(/ /g, '\u00a0');
+  return `https://venmo.com/${leagueConfig.venmoUsername}?txn=pay&amount=${amount}${text ? `&note=${encodeURIComponent(text)}` : ''}`;
 }
 
 // For an owner with no jokes of their own in config.js (a new season
