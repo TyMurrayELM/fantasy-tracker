@@ -64,6 +64,41 @@ export function payState(team) {
   return { lines, net, paid, sent, owes: net < 0 && !paid ? -net : 0 };
 }
 
+/**
+ * The words the pay links and the tracker put on the dues deadline
+ * (config.js: duesDeadline, the kickoff that starts the league playoffs)
+ * at a given moment; null with no deadline set. Days are counted in the
+ * league's time zone, so "tonight" is the same on the server as on a phone.
+ * The jokes stay: each has a kicker of its own beside the owner's joke.
+ */
+export function deadlineState(now = Date.now()) {
+  const at = Date.parse(leagueConfig.duesDeadline ?? '');
+  if (!Number.isFinite(at)) return null;
+  if (now >= at) {
+    return {
+      past: true,
+      tag: 'Past due',
+      line: 'the playoffs kicked off without it',
+      sentence: 'Past due: the playoffs kicked off without it.',
+      kicker: 'Interest is accruing in the group chat.',
+    };
+  }
+  const timeZone = leagueConfig.timeZone ?? 'America/Denver';
+  const fmt = (opts, t) => new Intl.DateTimeFormat('en-US', { timeZone, ...opts }).format(t);
+  const day = (t) => fmt({ year: 'numeric', month: '2-digit', day: '2-digit' }, t);
+  let when;
+  if (day(now) === day(at)) when = Number(fmt({ hour: 'numeric', hourCycle: 'h23' }, at)) >= 17 ? 'tonight' : 'today';
+  else if (at - now < 6 * 864e5) when = fmt({ weekday: 'long' }, at);
+  else when = fmt({ month: 'short', day: 'numeric' }, at);
+  return {
+    past: false,
+    tag: `Due ${when}`,
+    line: 'before the playoffs kick off',
+    sentence: `Due ${when}, before the playoffs kick off.`,
+    kicker: 'Dues do not get a first-round bye.',
+  };
+}
+
 /** Two to four of config.js's Venmo emojis, at random, no spaces. */
 export function randomNote() {
   const pool = leagueConfig.venmoEmojis ?? [];

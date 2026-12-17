@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { leagueConfig, teamsData, awardWinners, paidOwners, sentOwners } from './config';
-import { usd, signed, ledgerFor, payPath, quipFor, quipCount } from './lib/dues';
+import { usd, signed, ledgerFor, payPath, quipFor, quipCount, deadlineState } from './lib/dues';
 
 const num = (s) => Number(s) || 0;
 
@@ -113,6 +113,15 @@ const Pill = ({ ok, children }) => (
   </span>
 );
 
+// The dues deadline's words (app/lib/dues.js), worked out on the phone:
+// this page is built ahead of time, and "Due tonight" must not be frozen
+// into it.
+function useDeadline() {
+  const [due, setDue] = useState(null);
+  useEffect(() => { setDue(deadlineState()); }, []);
+  return due;
+}
+
 // For a team that still owes: its pay link (app/lib/dues.js). The link's
 // preview in Messages is a card with the amount and the joke shown here;
 // "Another joke" changes both. Share opens the phone's share sheet where
@@ -122,6 +131,7 @@ function PayLink({ owner, amount }) {
   const [note, setNote] = useState(null); // 'Link copied' | 'Joke copied' | 'Copy failed'
   const quip = quipFor(owner, j, amount);
   const path = payPath(owner, j);
+  const due = useDeadline();
   const flash = (text) => { setNote(text); setTimeout(() => setNote(null), 2500); };
   const share = async () => {
     const url = `${window.location.origin}${path}`;
@@ -135,7 +145,10 @@ function PayLink({ owner, amount }) {
   const btn = 'px-3 py-1.5 rounded-full text-xs font-semibold transition';
   return (
     <div className="sm:col-span-2 rounded-xl bg-white dark:bg-slate-900 ring-1 ring-slate-200/70 dark:ring-slate-800 px-3 py-2.5">
-      <div className="text-[11px] uppercase tracking-wide text-slate-400 mb-1">Pay link · {usd(amount)} on Venmo</div>
+      <div className="text-[11px] uppercase tracking-wide text-slate-400 mb-1">
+        Pay link · {usd(amount)} on Venmo
+        {due && <span className={due.past ? 'font-bold text-red-600 dark:text-red-400' : 'font-bold text-amber-600 dark:text-amber-400'}> · {due.tag}</span>}
+      </div>
       <p className="text-sm text-slate-700 dark:text-slate-200">{quip}</p>
       <div className="flex flex-wrap items-center gap-2 mt-2">
         <button type="button" onClick={share} className={`${btn} text-white`} style={{ backgroundColor: '#008CFF' }}>Share link</button>
@@ -347,6 +360,7 @@ async function copyText(text) {
 }
 
 function Standings({ league }) {
+  const due = useDeadline();
   const [openIdx, setOpenIdx] = useState(null);
   const [copied, setCopied] = useState(null); // 'ok' | 'fail' | null
   const rows = useMemo(() => league.teams.map((t) => ({ team: t, ...ledgerFor(t) })), [league]);
@@ -402,7 +416,11 @@ function Standings({ league }) {
               <span className="font-semibold">Hold your money for now.</span> Dues are settled in week {league.weeks}, the last week before the playoffs. When it&apos;s time, Venmo{' '}
             </>
           ) : (
-            <>Owe money? Venmo{' '}</>
+            <>
+              Owe money?{' '}
+              {due && <span className={`font-semibold ${due.past ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'}`}>{due.sentence} </span>}
+              Venmo{' '}
+            </>
           )}
           <a href={leagueConfig.venmoUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-sky-600 dark:text-sky-400 hover:underline">
             @{leagueConfig.venmoUsername}

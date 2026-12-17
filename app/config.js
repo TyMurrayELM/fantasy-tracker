@@ -23,6 +23,14 @@ export const leagueConfig = {
   // Season year (for display)
   season: '2026',
 
+  // Dues are due by the start of the league playoffs: the kickoff of week
+  // 15's first game, Thursday 2026-12-17 at 6:15 PM Mountain (SF at LAC).
+  // The pay links and the tracker say "Due tonight" up to this moment and
+  // "Past due" after it (app/lib/dues.js). Reset or remove each season.
+  duesDeadline: '2026-12-18T01:15:00Z',
+  // Where the league's days are counted from, for "tonight"
+  timeZone: 'America/Denver',
+
   // Sleeper league — standings, records, points and weekly highs come from
   // the public API. 'owners' maps each Sleeper display name to the owner
   // name used in teamsData / paidOwners / sentOwners below.

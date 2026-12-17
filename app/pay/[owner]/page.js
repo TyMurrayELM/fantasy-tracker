@@ -1,8 +1,8 @@
 // /pay/<owner> — the link the commissioner texts to someone who owes dues
 // (rules: app/lib/dues.js; made from a team's row on the tracker). Its
 // preview in Messages is the card beside it (card/route.js); the page shows
-// the same card and one big button that opens Venmo on his account with the
-// amount filled in. A button, not a redirect: a link previewer reads the
+// the same card, when the dues are due, and one big button that opens Venmo
+// on his account with the amount filled in. A button, not a redirect: a link previewer reads the
 // card of whatever page a link ends on, and a forward to Venmo can open
 // Venmo's website instead of its app.
 
@@ -25,8 +25,14 @@ async function load(props) {
 export async function generateMetadata(props) {
   const p = await load(props);
   if (!p) return { title: 'Dues Tracker', robots: { index: false, follow: false } };
-  const title = p.owes ? `Tap to pay: ${p.owner}, ${usd(p.owes)} in league dues` : `${p.owner} is settled up`;
-  const description = p.owes ? `${p.quip} Tap to pay on Venmo.` : `${p.league}, ${p.season} season.`;
+  // The deadline leads: Messages shows the title under the card
+  const due = p.deadline;
+  const title = !p.owes
+    ? `${p.owner} is settled up`
+    : due
+      ? `${due.tag}: ${p.owner} owes ${usd(p.owes)} in league dues. Tap to pay`
+      : `Tap to pay: ${p.owner}, ${usd(p.owes)} in league dues`;
+  const description = p.owes ? `${due ? `${due.sentence} ` : ''}${p.quip} Tap to pay on Venmo.` : `${p.league}, ${p.season} season.`;
   // A previewer needs the card's full address
   const h = await headers();
   const host = h.get('x-forwarded-host') ?? h.get('host');
@@ -44,12 +50,18 @@ export default async function PayPage(props) {
   const p = await load(props);
   if (!p) notFound();
   const amount = usd(p.owes);
+  const due = p.deadline;
   return (
     <main className="mx-auto max-w-xl px-4 py-6">
       {/* eslint-disable-next-line @next/next/no-img-element -- drawn by card/route.js at 1200x630 */}
-      <img src={cardPath(p)} alt={p.owes ? `${p.owner} owes ${amount}` : `${p.owner} is settled up`} width={1200} height={630} className="h-auto w-full rounded-xl ring-1 ring-slate-200 dark:ring-slate-800" />
+      <img src={cardPath(p)} alt={p.owes ? `${p.owner} owes ${amount}${due ? `. ${due.sentence}` : ''}` : `${p.owner} is settled up`} width={1200} height={630} className="h-auto w-full rounded-xl ring-1 ring-slate-200 dark:ring-slate-800" />
       {p.owes > 0 ? (
         <>
+          {due && (
+            <p className={`mt-4 rounded-xl px-4 py-3 text-center text-sm ${due.past ? 'bg-red-50 text-red-800 dark:bg-red-900/30 dark:text-red-200' : 'bg-amber-50 text-amber-900 dark:bg-amber-900/30 dark:text-amber-100'}`}>
+              <span className="font-bold">{due.sentence}</span> {due.kicker}
+            </p>
+          )}
           <a
             href={venmoPayLink(p.owes)}
             className="mt-4 flex items-center justify-center gap-3 rounded-xl px-5 py-4 text-lg font-bold text-white active:opacity-90"

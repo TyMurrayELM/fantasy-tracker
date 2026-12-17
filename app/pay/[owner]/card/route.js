@@ -1,6 +1,8 @@
 // GET /pay/<owner>/card?j=<n> — the picture a pay link shows in Messages
-// and at the top of its page (app/pay/[owner]/page.js): who owes what, the
-// team, the joke, and "Tap to pay on Venmo" so it reads as a button. Drawn
+// and at the top of its page (app/pay/[owner]/page.js): who owes what, when
+// it is due (a loud "DUE TONIGHT" under the amount, "PAST DUE" in red once
+// the playoffs have kicked off), the team, the joke, and "Tap to pay on
+// Venmo" so it reads as a button. Drawn
 // fresh each time, so it follows the tracker; a phone that already
 // previewed the link keeps the picture it fetched then.
 
@@ -22,11 +24,15 @@ export async function GET(request, { params }) {
   const sub = [teamName && teamName !== p.owner ? teamName : null, p.record].filter(Boolean).join(' · ');
   const quip = p.quip ?? (p.net < 0 ? 'Paid in full. A model citizen.' : 'Nothing owed. The league pays you.');
   const quipSize = quip.length > 150 ? 36 : quip.length > 100 ? 40 : 46;
+  const due = p.deadline;
   return new ImageResponse(
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '56px 64px', background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)', color: '#f8fafc', fontFamily: 'sans-serif' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 28, color: '#94a3b8' }}>
-          <div style={{ display: 'flex' }}>{`${p.league} · ${p.season} dues`}</div>
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <div style={{ display: 'flex' }}>{`${p.league} · ${p.season} dues`}</div>
+            {sub ? <div style={{ display: 'flex', fontSize: 24, color: '#64748b', marginTop: 6 }}>{sub}</div> : null}
+          </div>
           <div style={{ display: 'flex', alignItems: 'center', background: '#008CFF', color: '#fff', fontWeight: 700, fontSize: 30, padding: '12px 28px', borderRadius: 999 }}>{p.owes > 0 ? 'Tap to pay on Venmo' : `venmo @${leagueConfig.venmoUsername}`}</div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -41,7 +47,12 @@ export async function GET(request, { params }) {
               <span style={{ color: '#34d399', marginLeft: 22 }}>is settled up</span>
             )}
           </div>
-          {sub ? <div style={{ display: 'flex', fontSize: 30, color: '#94a3b8', marginTop: 16 }}>{sub}</div> : null}
+          {due ? (
+            <div style={{ display: 'flex', alignItems: 'center', marginTop: 22 }}>
+              <div style={{ display: 'flex', background: due.past ? '#ef4444' : '#fbbf24', color: due.past ? '#fff' : '#0f172a', fontWeight: 800, fontSize: 34, letterSpacing: 1, padding: '8px 22px', borderRadius: 12 }}>{due.tag.toUpperCase()}</div>
+              <div style={{ display: 'flex', fontSize: 34, fontWeight: 600, color: due.past ? '#fca5a5' : '#fde68a', marginLeft: 20 }}>{due.line}</div>
+            </div>
+          ) : null}
         </div>
         <div style={{ display: 'flex', fontSize: quipSize, lineHeight: 1.25, color: '#e2e8f0', borderLeft: '6px solid #008CFF', paddingLeft: 26 }}>{quip}</div>
       </div>
