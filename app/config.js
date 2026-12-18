@@ -206,7 +206,7 @@ export const awardWinners = {
 };
 
 // Owners who have paid - update as payments come in
-export const paidOwners = ['Tyler Z', 'Tyler M', 'Collin', 'Rich'];
+export const paidOwners = ['Tyler Z', 'Tyler M', 'Collin', 'Rich', 'Pat'];
 
 // Owners who have sent money (for positive balances) - update as payments are sent
 export const sentOwners = [];
