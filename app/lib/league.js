@@ -72,6 +72,20 @@ async function getNflTeams() {
   return map;
 }
 
+/**
+ * A roster's team name and owner. An owner who has left the league leaves
+ * the roster with none on Sleeper: it is the "Open Team", and config.js's
+ * `departed` says whose dues it still carries.
+ */
+export function rosterIdentity(roster, user) {
+  const cfg = leagueConfig.sleeper;
+  if (!user) return { name: 'Open Team', owner: cfg.departed?.[roster.roster_id] ?? 'No owner' };
+  return {
+    name: user.metadata?.team_name?.trim() || user.display_name || `Team ${roster.roster_id}`,
+    owner: cfg.owners?.[user.display_name] ?? user.display_name ?? `Team ${roster.roster_id}`,
+  };
+}
+
 // Sleeper splits points into an integer and a hundredths integer (8 = .08)
 const pts = (whole, hundredths) => (whole ?? 0) + (hundredths ?? 0) / 100;
 
@@ -156,8 +170,7 @@ export async function loadLeague({ light = false } = {}) {
       return {
         rosterId: r.roster_id,
         sleeperUser: u?.display_name ?? String(r.owner_id),
-        name: u?.metadata?.team_name?.trim() || u?.display_name || `Roster ${r.roster_id}`,
-        owner: cfg.owners?.[u?.display_name] ?? u?.display_name ?? String(r.owner_id),
+        ...rosterIdentity(r, u),
         wins: s.wins ?? 0,
         losses: s.losses ?? 0,
         ties: s.ties ?? 0,

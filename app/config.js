@@ -48,6 +48,11 @@ export const leagueConfig = {
       BrettBrown: 'Brett',
       RyanKoenigsberg: 'Ryan',
     },
+    // Teams whose owner has left the league on Sleeper, by roster number.
+    // The team shows as "Open Team" (Tyler, 2026-12-22); the name here only
+    // keeps this season's dues and pay link on the person who ran them up.
+    // Roster 9 was Brett's. Remove once someone takes the team over.
+    departed: { 9: 'Brett' },
   },
 
   // Fallbacks when Sleeper is unreachable (the API normally supplies these)
@@ -193,6 +198,22 @@ export const teamsData = [
     highWeeks: []
   }
 ];
+
+// Next season's draft order, first pick first, by owner name
+// ('Open Team' has no owner right now). null = not settled yet. The four teams that missed the 2026 playoffs pick in reverse
+// order of the final regular-season standings (10th place picks 1st), locked
+// 2026-12-22 on Tyler's word; how picks 5-10 are settled is still to come.
+// Written down here, not worked out from Sleeper, so it can't move.
+export const draftOrder = {
+  season: '2027',
+  picks: [
+    { owner: 'Pat', finish: '10th, 3-11' },
+    { owner: 'Collin', finish: '9th, 6-8' },
+    { owner: 'Jon', finish: '8th, 7-7' },
+    { owner: 'Open Team', finish: '7th, 7-7' },
+    null, null, null, null, null, null,
+  ],
+};
 
 // Award winners - update these each season (and the matching is… flags in teamsData above)
 // 2026, set 2026-12-16 after week 14: Ryan won the regular season at 10-4,

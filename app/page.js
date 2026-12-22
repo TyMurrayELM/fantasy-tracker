@@ -6,7 +6,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { leagueConfig, teamsData, awardWinners, paidOwners, sentOwners } from './config';
+import { leagueConfig, teamsData, awardWinners, paidOwners, sentOwners, draftOrder } from './config';
 import { usd, signed, ledgerFor, payPath, quipFor, quipCount, deadlineState } from './lib/dues';
 
 const num = (s) => Number(s) || 0;
@@ -598,6 +598,45 @@ function Payouts({ league }) {
   );
 }
 
+// Next season's draft order (config.js: draftOrder): locked picks by name,
+// the rest marked TBD.
+function Draft({ league }) {
+  const { season, picks } = draftOrder;
+  const locked = picks.filter(Boolean).length;
+  return (
+    <div className="space-y-4">
+      <div className="rounded-xl bg-white dark:bg-slate-900 ring-1 ring-slate-200/70 dark:ring-slate-800 overflow-hidden">
+        <div className="px-4 py-2 text-[10px] uppercase tracking-wide text-slate-400 bg-slate-50 dark:bg-slate-800/60 flex justify-between">
+          <span>{season} draft order</span>
+          <span>{locked} of {picks.length} locked</span>
+        </div>
+        {picks.map((p, i) => {
+          const team = p ? league.teams.find((t) => t.owner === p.owner) : null;
+          return (
+            <div key={i} className="grid grid-cols-[2rem_1fr_auto] items-center gap-3 px-4 py-2.5 text-sm border-t border-slate-100 dark:border-slate-800">
+              <div className={`text-base font-bold tabular-nums ${p ? '' : 'text-slate-300 dark:text-slate-600'}`}>{i + 1}</div>
+              {p ? (
+                <div className="min-w-0">
+                  <div className="font-medium truncate">{p.owner}{team ? <span className="font-normal text-slate-500 dark:text-slate-400"> · {team.name}</span> : null}</div>
+                  <div className="text-[11px] text-slate-400">Finished {p.finish}</div>
+                </div>
+              ) : (
+                <div className="text-slate-400">TBD</div>
+              )}
+              {p && <Badge tone="green">Locked</Badge>}
+            </div>
+          );
+        })}
+      </div>
+      {locked < picks.length && (
+        <p className="text-[11px] text-slate-400 text-center">
+          The teams that missed the playoffs pick first, last place at the top. The rest is still to be decided.
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function Home() {
   const [tab, setTab] = useState('standings');
   const league = useLeague();
@@ -605,7 +644,7 @@ export default function Home() {
   return (
     <div className="min-h-screen">
       <header className="max-w-3xl mx-auto px-4 pt-6 pb-3">
-        <div className="flex items-end justify-between gap-3">
+        <div className="flex flex-col items-start sm:flex-row sm:items-end sm:justify-between gap-3">
           <div>
             <h1 className="text-[26px] font-bold tracking-[-0.8px] leading-tight">Dues Tracker</h1>
             <p className="text-sm text-slate-500 dark:text-slate-400">{league.league ?? 'Dynasty fantasy football'} · {leagueConfig.season} season · {league.completedWeeks ? `${league.completedWeeks} week${league.completedWeeks === 1 ? '' : 's'} in` : 'preseason'}</p>
@@ -614,6 +653,7 @@ export default function Home() {
             {[
               ['standings', 'Dues'],
               ['payouts', 'Payouts'],
+              ['draft', 'Draft'],
             ].map(([key, label]) => (
               <button
                 key={key}
@@ -634,7 +674,7 @@ export default function Home() {
         </div>
       </header>
       <main className="max-w-3xl mx-auto px-4 pb-10">
-        {tab === 'standings' ? <Standings league={league} /> : <Payouts league={league} />}
+        {tab === 'standings' ? <Standings league={league} /> : tab === 'draft' ? <Draft league={league} /> : <Payouts league={league} />}
       </main>
     </div>
   );

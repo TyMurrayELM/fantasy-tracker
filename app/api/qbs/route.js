@@ -5,6 +5,7 @@
 
 import { NextResponse } from 'next/server';
 import { leagueConfig } from '../../config';
+import { rosterIdentity } from '../../lib/league';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -75,8 +76,8 @@ export async function GET() {
       const count = (slot) => qbs.filter((q) => q.slot === slot).length;
       return {
         rosterId: r.roster_id,
-        name: u?.metadata?.team_name?.trim() || u?.display_name || `Roster ${r.roster_id}`,
-        owner: cfg.owners?.[u?.display_name] ?? u?.display_name ?? String(r.owner_id),
+        ...rosterIdentity(r, u),
+        ...(u ? {} : { owner: 'No owner' }), // the dues are a past owner's; the players are nobody's
         qbs,
         counts: {
           total: qbs.length,
