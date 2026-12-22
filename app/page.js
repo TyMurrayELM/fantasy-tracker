@@ -4,7 +4,7 @@
 // tap a row for the math; a summary strip up top answers "who still owes?"
 // Everything is driven by app/config.js.
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { leagueConfig, teamsData, awardWinners, paidOwners, sentOwners, draftOrder } from './config';
 import { usd, signed, ledgerFor, payPath, quipFor, quipCount, deadlineState } from './lib/dues';
@@ -637,23 +637,74 @@ function Draft({ league }) {
   );
 }
 
+// This season and the next, with an arrow each way (Tyler, 2026-12-22). Next
+// season holds only its draft order for now. A sideways swipe does the same.
+function SeasonSwitch({ season, onChange }) {
+  const seasons = [leagueConfig.season, draftOrder.season];
+  const at = seasons.indexOf(season);
+  const arrow = (to, label, d) => (
+    <button
+      type="button"
+      onClick={() => onChange(to)}
+      disabled={!to}
+      aria-label={to ? `${label}: ${to}` : label}
+      className="w-10 h-10 inline-flex items-center justify-center rounded-full text-slate-600 dark:text-slate-300 disabled:opacity-25 active:bg-slate-200 dark:active:bg-slate-800"
+    >
+      <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+    </button>
+  );
+  return (
+    <div className="flex items-center shrink-0 -mr-2">
+      {arrow(seasons[at - 1], 'Previous season', 'm15 18-6-6 6-6')}
+      <span className="text-lg font-bold tabular-nums tracking-[-0.3px]" aria-live="polite">{season}</span>
+      {arrow(seasons[at + 1], 'Next season', 'm9 18 6-6-6-6')}
+    </div>
+  );
+}
+
+// Calls onSwipe(1) for a swipe left (forward), -1 for right. Mostly-vertical
+// moves are scrolling, and a swipe from the screen's edge is the phone's own.
+function useSwipe(onSwipe) {
+  const start = useRef(null);
+  return {
+    onTouchStart: (e) => {
+      const t = e.touches[0];
+      const edge = t.clientX < 24 || t.clientX > window.innerWidth - 24;
+      start.current = e.touches.length === 1 && !edge ? [t.clientX, t.clientY] : null;
+    },
+    onTouchEnd: (e) => {
+      if (!start.current) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - start.current[0];
+      const dy = t.clientY - start.current[1];
+      start.current = null;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) onSwipe(dx < 0 ? 1 : -1);
+    },
+  };
+}
+
 export default function Home() {
   const [tab, setTab] = useState('standings');
+  const [season, setSeason] = useState(leagueConfig.season);
   const league = useLeague();
+  const next = season === draftOrder.season;
+  const swipe = useSwipe((dir) => setSeason(dir > 0 ? draftOrder.season : leagueConfig.season));
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen" {...swipe}>
       <header className="max-w-3xl mx-auto px-4 pt-6 pb-3">
-        <div className="flex flex-col items-start sm:flex-row sm:items-end sm:justify-between gap-3">
-          <div>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
             <h1 className="text-[26px] font-bold tracking-[-0.8px] leading-tight">Dues Tracker</h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">{league.league ?? 'Dynasty fantasy football'} · {leagueConfig.season} season · {league.completedWeeks ? `${league.completedWeeks} week${league.completedWeeks === 1 ? '' : 's'} in` : 'preseason'}</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">{league.league ?? 'Dynasty fantasy football'} · {next ? 'draft order' : league.completedWeeks ? `${league.completedWeeks} week${league.completedWeeks === 1 ? '' : 's'} in` : 'preseason'}</p>
           </div>
-          <div className="flex bg-slate-200/70 dark:bg-slate-800 rounded-full p-0.5 shrink-0">
+          <SeasonSwitch season={season} onChange={setSeason} />
+        </div>
+        {!next && (
+          <div className="mt-3 inline-flex bg-slate-200/70 dark:bg-slate-800 rounded-full p-0.5">
             {[
               ['standings', 'Dues'],
               ['payouts', 'Payouts'],
-              ['draft', 'Draft'],
             ].map(([key, label]) => (
               <button
                 key={key}
@@ -671,10 +722,10 @@ export default function Home() {
               QBs
             </Link>
           </div>
-        </div>
+        )}
       </header>
       <main className="max-w-3xl mx-auto px-4 pb-10">
-        {tab === 'standings' ? <Standings league={league} /> : tab === 'draft' ? <Draft league={league} /> : <Payouts league={league} />}
+        {next ? <Draft league={league} /> : tab === 'standings' ? <Standings league={league} /> : <Payouts league={league} />}
       </main>
     </div>
   );
