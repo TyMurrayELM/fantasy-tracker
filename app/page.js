@@ -618,7 +618,7 @@ function Draft({ league }) {
               {p ? (
                 <div className="min-w-0">
                   <div className="font-medium truncate">{p.owner}{team ? <span className="font-normal text-slate-500 dark:text-slate-400"> · {team.name}</span> : null}</div>
-                  <div className="text-[11px] text-slate-400">Finished {p.finish}</div>
+                  <div className="text-[11px] text-slate-400">{p.finish}</div>
                 </div>
               ) : (
                 <div className="text-slate-400">TBD</div>
@@ -630,7 +630,7 @@ function Draft({ league }) {
       </div>
       {locked < picks.length && (
         <p className="text-[11px] text-slate-400 text-center">
-          The teams that missed the playoffs pick first, last place at the top. The rest is still to be decided.
+          The teams that missed the playoffs pick first, last place at the top, then the teams out in the first round. The rest is still to be decided.
         </p>
       )}
     </div>

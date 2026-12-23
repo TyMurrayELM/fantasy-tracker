@@ -200,18 +200,21 @@ export const teamsData = [
 ];
 
 // Next season's draft order, first pick first, by owner name
-// ('Open Team' has no owner right now). null = not settled yet. The four teams that missed the 2026 playoffs pick in reverse
-// order of the final regular-season standings (10th place picks 1st), locked
-// 2026-12-22 on Tyler's word; how picks 5-10 are settled is still to come.
+// ('Open Team' has no owner right now). null = not settled yet. The four
+// teams that missed the 2026 playoffs pick in reverse order of the final
+// regular-season standings (10th place picks 1st), then the two knocked out
+// in the first round, all on Tyler's word (2026-12-22). Picks 7-10 to come.
 // Written down here, not worked out from Sleeper, so it can't move.
 export const draftOrder = {
   season: '2027',
   picks: [
-    { owner: 'Pat', finish: '10th, 3-11' },
-    { owner: 'Collin', finish: '9th, 6-8' },
-    { owner: 'Jon', finish: '8th, 7-7' },
-    { owner: 'Open Team', finish: '7th, 7-7' },
-    null, null, null, null, null, null,
+    { owner: 'Pat', finish: 'Finished 10th, 3-11' },
+    { owner: 'Collin', finish: 'Finished 9th, 6-8' },
+    { owner: 'Jon', finish: 'Finished 8th, 7-7' },
+    { owner: 'Open Team', finish: 'Finished 7th, 7-7' },
+    { owner: 'Tyler Z', finish: 'Out in the first round, 7-7' },
+    { owner: 'Tyler M', finish: 'Out in the first round, 8-6' },
+    null, null, null, null,
   ],
 };
 
