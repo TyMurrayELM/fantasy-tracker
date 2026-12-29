@@ -203,7 +203,9 @@ export const teamsData = [
 // ('Open Team' has no owner right now). null = not settled yet. The four
 // teams that missed the 2026 playoffs pick in reverse order of the final
 // regular-season standings (10th place picks 1st), then the two knocked out
-// in the first round, all on Tyler's word (2026-12-22). Picks 7-10 to come.
+// in the first round, all on Tyler's word (2026-12-22). Those two swapped
+// after the week 16 game between them: the winner picks 5th (2026-12-29).
+// Picks 7-10 to come.
 // Written down here, not worked out from Sleeper, so it can't move.
 export const draftOrder = {
   season: '2027',
@@ -212,10 +214,12 @@ export const draftOrder = {
     { owner: 'Collin', finish: 'Finished 9th, 6-8' },
     { owner: 'Jon', finish: 'Finished 8th, 7-7' },
     { owner: 'Open Team', finish: 'Finished 7th, 7-7' },
-    { owner: 'Tyler Z', finish: 'Out in the first round, 7-7' },
-    { owner: 'Tyler M', finish: 'Out in the first round, 8-6' },
+    { owner: 'Tyler M', finish: 'Out in the first round, 8-6', noted: true },
+    { owner: 'Tyler Z', finish: 'Out in the first round, 7-7', noted: true },
     null, null, null, null,
   ],
+  // Shown under the list; the picks marked 'noted' carry its asterisk
+  footnote: 'Tyler M picks 5th and Tyler Z 6th because Tyler M beat Tyler Z in the 5th-place game in week 16, 180.42 to 156.80.',
 };
 
 // Award winners - update these each season (and the matching is… flags in teamsData above)

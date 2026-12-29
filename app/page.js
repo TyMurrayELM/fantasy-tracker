@@ -601,7 +601,7 @@ function Payouts({ league }) {
 // Next season's draft order (config.js: draftOrder): locked picks by name,
 // the rest marked TBD.
 function Draft({ league }) {
-  const { season, picks } = draftOrder;
+  const { season, picks, footnote } = draftOrder;
   const locked = picks.filter(Boolean).length;
   return (
     <div className="space-y-4">
@@ -617,7 +617,7 @@ function Draft({ league }) {
               <div className={`text-base font-bold tabular-nums ${p ? '' : 'text-slate-300 dark:text-slate-600'}`}>{i + 1}</div>
               {p ? (
                 <div className="min-w-0">
-                  <div className="font-medium truncate">{p.owner}{team ? <span className="font-normal text-slate-500 dark:text-slate-400"> · {team.name}</span> : null}</div>
+                  <div className="font-medium truncate">{p.owner}{p.noted ? '*' : ''}{team ? <span className="font-normal text-slate-500 dark:text-slate-400"> · {team.name}</span> : null}</div>
                   <div className="text-[11px] text-slate-400">{p.finish}</div>
                 </div>
               ) : (
@@ -628,6 +628,9 @@ function Draft({ league }) {
           );
         })}
       </div>
+      {footnote && (
+        <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center">* {footnote}</p>
+      )}
       {locked < picks.length && (
         <p className="text-[11px] text-slate-400 text-center">
           The teams that missed the playoffs pick first, last place at the top, then the teams out in the first round. The rest is still to be decided.
